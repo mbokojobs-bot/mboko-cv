@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
 import { LocalLink as Link, useLocale } from '../lib/locale'
 import { useApp } from '../context/AppContext'
-import { COUNTRIES, getCountry, formatPrice, countryName, OFFERS } from '../data/countries'
+import { COUNTRIES, getCountry, formatPrice, countryName, OFFERS, packDiscount } from '../data/countries'
 import { ShieldCheck, Check, ArrowLeft } from 'lucide-react'
 import { api } from '../lib/api'
 
@@ -24,7 +24,7 @@ export default function Paiement() {
 }
 
 function Order({ id }) {
-  const { t } = useLocale()
+  const { t, language } = useLocale()
   const { refreshAccount, paymentMode } = useApp()
   const [payment, setPayment] = useState(null)
   const [error, setError] = useState('')
@@ -61,7 +61,7 @@ function Order({ id }) {
         : t("En attente de la confirmation de SasPay.", "Waiting for confirmation from SasPay."))}</p>
       <div className="flex flex-wrap gap-3 justify-center">
         {paid && <Link to="/creer" className="btn-primary">{t("Créer mon CV", "Create my CV")}</Link>}
-        {payment?.checkoutUrl && !paid && <a href={payment.checkoutUrl} className="btn-primary">{t("Reprendre le paiement", "Resume payment")}</a>}
+        {payment?.checkoutUrl && !paid && <a href={payment.checkoutUrl} className="btn-primary">{t("Reprendre le paiement", "Resume payment")} — {formatPrice(payment.amount, getCountry(payment.country), language)}</a>}
         {(ended || error) && <Link to={`/paiement?offre=${payment?.offer || 'A'}`} className="btn-primary">{t("Nouvelle commande", "New order")}</Link>}
         <Link to="/compte" className="btn-ghost">{t("Mon compte", "My account")}</Link>
       </div>
@@ -73,6 +73,7 @@ function Checkout({ offer, c, onOrder }) {
   const { t, language } = useLocale()
   const { setCountry, recordPurchase, paymentMode, demoEnabled } = useApp()
   const price = offer.priceFor(c)
+  const badge = offer.id === 'B' ? t(`Économisez ${packDiscount(c)} %`, `Save ${packDiscount(c)}%`) : t(offer.badge, offer.badgeEn)
   const [method, setMethod] = useState(c.methods[0])
   const [phase, setPhase] = useState('form')
   const timer = useRef(null)
@@ -92,7 +93,7 @@ function Checkout({ offer, c, onOrder }) {
       try {
         requestId.current ??= crypto.randomUUID()
         const payment = await api('/payments/create-payment-intent', { requestId: requestId.current, offer: offer.id, country: c.code, locale: language })
-        if (payment.checkoutUrl) window.location.assign(payment.checkoutUrl)
+        if (payment.checkoutUrl && payment.amount === price && payment.currency === c.currency) window.location.assign(payment.checkoutUrl)
         else onOrder(payment.id)
       } catch (err) {
         setError(err.message)
@@ -136,7 +137,7 @@ function Checkout({ offer, c, onOrder }) {
           <span className="chip mb-3">{t(offer.label, offer.labelEn)}</span>
           <div className="text-5xl font-bold text-pine-800 my-4">{formatPrice(price, c, language)}</div>
           <p className="text-slate-600 text-sm mb-6">{t(offer.desc, offer.descEn)}</p>
-          {offer.badge && <p className="text-xs font-bold text-gold-600 uppercase mb-4">{t(offer.badge, offer.badgeEn)}</p>}
+          {badge && <p className="text-xs font-bold text-gold-600 uppercase mb-4">{badge}</p>}
           <div className="space-y-2 text-sm text-slate-500 border-t border-slate-100 pt-4">
             <p>{t("✅ Paiement unique, sans prélèvement automatique", "✅ One-time payment, no automatic charges")}</p>
             <p>{t("✅ Version ATS incluse avec chaque CV", "✅ ATS version included with each CV")}</p>

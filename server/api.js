@@ -162,7 +162,10 @@ export function createApi(env, request) {
     const now = Date.now()
     abandonInterrupted.run(now, id, now - 30000)
   }
-  const view = (p) => ({ id: p.id, status: p.status, offer: p.offer, country: p.country, checkoutUrl: p.status === 'pending' ? p.checkout_url : null })
+  const view = (p) => ({
+    id: p.id, status: p.status, offer: p.offer, country: p.country, amount: p.amount,
+    currency: p.currency, checkoutUrl: p.status === 'pending' ? p.checkout_url : null,
+  })
 
   async function createPayment(data, user) {
     const offer = offers.find(({ id }) => id === data.offer)

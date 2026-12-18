@@ -77,7 +77,8 @@ test('vend le pack au tarif serveur, vérifie le paiement et crédite le compte 
   assert.equal(repeat.body.id, id)
   assert.equal(concurrent.body.id, id)
   assert.equal(requests.length, 1)
-  assert.equal(requests[0].amount, '4000.00')
+  assert.equal(first.body.amount, 6000)
+  assert.equal(requests[0].amount, '6000.00')
   assert.equal(requests[0].currency, 'XAF')
   assert.equal(requests[0].country, 'CM')
   assert.equal(new URL(requests[0].return_url).searchParams.get('commande'), id)
@@ -114,6 +115,9 @@ test('un échec ne crédite rien et une session expirée permet une nouvelle com
   const first = (await buyer(create, data)).body
   const session = sessions.values().next().value
   assert.equal(requests[0].country, undefined)
+  assert.equal(first.amount, 3.30)
+  assert.equal(requests[0].amount, '3.30')
+  assert.equal(requests[0].currency, 'USD')
   Object.assign(session, { transaction_status: 'FAILED', transaction_id: randomUUID() })
   assert.equal((await notify('transaction.failed', session.transaction_id)).code, 200)
   assert.equal((await buyer('/payments/' + first.id)).body.status, 'pending')
@@ -131,6 +135,7 @@ test('le sandbox local confirme par interrogation et conserve la route de retour
   const order = await buyer(create, { offer: 'A', country: 'BJ', locale: 'en', requestId: randomUUID() })
   assert.equal(order.code, 200)
   assert.equal(new URL(requests[0].return_url).pathname, '/en/paiement')
+  assert.equal(requests[0].amount, '2000.00')
   assert.equal(requests[0].currency, 'XOF')
   const provider = sessions.values().next().value
   const tx = randomUUID()

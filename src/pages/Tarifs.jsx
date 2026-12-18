@@ -1,6 +1,6 @@
 import { LocalLink as Link, useLocale } from '../lib/locale'
 import { useApp } from '../context/AppContext'
-import { COUNTRIES, getCountry, formatPrice, countryName } from '../data/countries'
+import { COUNTRIES, getCountry, formatPrice, countryName, packDiscount } from '../data/countries'
 import { Check } from 'lucide-react'
 
 export default function Tarifs({ embedded = false }) {
@@ -23,21 +23,21 @@ export default function Tarifs({ embedded = false }) {
       <div className="grid md:grid-cols-2 gap-8 mb-14">
         <div className="card p-8">
           <h3 className="text-2xl font-display font-semibold text-pine-950 mb-2">{t("Un CV", "One CV")}</h3>
-          <div className="text-4xl font-bold text-pine-800 mb-6">{formatPrice(c.single, c)} <span className="text-base text-slate-400 font-normal">/ CV</span></div>
+          <div className="text-4xl font-bold text-pine-800 mb-6">{formatPrice(c.single, c, language)} <span className="text-base text-slate-400 font-normal">/ CV</span></div>
           <ul className="space-y-3 mb-8 text-sm text-slate-600">
             {[t("PDF haute définition, prêt à envoyer", "High-resolution PDF, ready to send"), t("Version simple (ATS) pour les logiciels de recrutement", "Simple version for recruitment software (ATS)"), t("3 modifications incluses", "3 edits included"), t("Pas d'abonnement", "No subscription")].map((f) => <li key={f} className="flex gap-2"><Check size={18} className="text-pine-600 shrink-0" />{f}</li>)}
           </ul>
-          <Link to="/creer" className="btn-primary w-full">{t("Choisir", "Choose")} — {formatPrice(c.single, c)}</Link>
+          <Link to="/creer" className="btn-primary w-full">{t("Choisir", "Choose")} — {formatPrice(c.single, c, language)}</Link>
         </div>
         <div className="card p-8 border-pine-600 relative">
-          <span className="absolute -top-3 left-8 rounded-full bg-gold-400 px-3 py-1 text-[10px] font-bold text-pine-950 uppercase">{t("Économisez 20 %", "Save 20%")}</span>
+          <span className="absolute -top-3 left-8 rounded-full bg-gold-400 px-3 py-1 text-[10px] font-bold text-pine-950 uppercase">{t(`Économisez ${packDiscount(c)} %`, `Save ${packDiscount(c)}%`)}</span>
           <h3 className="text-2xl font-display font-semibold text-pine-950 mb-2">{t("Pack 5 CV", "5-CV pack")}</h3>
-          <div className="text-4xl font-bold text-pine-800 mb-1">{formatPrice(c.pack, c)} <span className="text-base text-slate-400 font-normal line-through">{formatPrice(c.single * 5, c)}</span></div>
-          <div className="text-sm text-slate-400 mb-6">{formatPrice(c.pack / 5, c)} {t("par CV", "per CV")}</div>
+          <div className="text-4xl font-bold text-pine-800 mb-1">{formatPrice(c.pack, c, language)} <span className="text-base text-slate-400 font-normal line-through">{formatPrice(c.single * 5, c, language)}</span></div>
+          <div className="text-sm text-slate-500 mb-6">{t('Soit', 'Equivalent to')} {formatPrice(c.pack / 5, c, language)} {t("par CV", "per CV")}</div>
           <ul className="space-y-3 mb-8 text-sm text-slate-600">
             {[t("5 CV différents", "5 different CVs"), t("4 modifications par CV", "4 edits per CV"), t("Crédits sans date limite", "Credits never expire"), t("Idéal pour plusieurs postes", "Ideal for several jobs")].map((f) => <li key={f} className="flex gap-2"><Check size={18} className="text-pine-600 shrink-0" />{f}</li>)}
           </ul>
-          <Link to="/paiement?offre=B" className="btn-gold w-full">{t("Choisir", "Choose")} — {formatPrice(c.pack, c)}</Link>
+          <Link to="/paiement?offre=B" className="btn-gold w-full">{t("Choisir", "Choose")} — {formatPrice(c.pack, c, language)}</Link>
         </div>
       </div>
 
