@@ -46,6 +46,7 @@ export function createSasPay(env, request = fetch) {
       const session = await call('checkout-sessions/', {
         amount: payment.amount.toFixed(2),
         currency: payment.currency,
+        fee_charge_mode: 'DEDUCTED',
         ...(payment.country === 'INT' ? {} : { country: payment.country }),
         expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
         description: `mboko CV — ${payment.label}`,
@@ -58,6 +59,9 @@ export function createSasPay(env, request = fetch) {
           new URL(session.checkout_url).origin !== checkoutOrigin ||
           Number(session.amount) !== payment.amount || session.currency !== payment.currency) {
         throw new Error('Réponse de checkout SasPay incohérente.')
+      }
+      if (session.fee_charge_mode !== 'DEDUCTED') {
+        throw new Error('SasPay ne confirme pas la prise en charge des frais par le marchand.')
       }
       return session
     },

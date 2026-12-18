@@ -8,7 +8,7 @@ import { createApi } from './api.js'
 const origin = 'http://localhost:5173'
 const signingSecret = 'local-test-fixture'
 
-async function fixture(t, webhookSecret = signingSecret) {
+async function fixture(t, webhookSecret = signingSecret, feeMode = 'DEDUCTED') {
   const sessions = new Map()
   const requests = []
   const backend = createApi({
@@ -22,7 +22,7 @@ async function fixture(t, webhookSecret = signingSecret) {
       requests.push(payload)
       const id = randomUUID()
       sessions.set(id, { id, status: 'PENDING' })
-      return Response.json({ success: true, data: { ...payload, id, checkout_url: 'https://sandbox-checkout.saspay.me/checkout/' + id }, code: 201 })
+      return Response.json({ success: true, data: { ...payload, fee_charge_mode: feeMode, id, checkout_url: 'https://sandbox-checkout.saspay.me/checkout/' + id }, code: 201 })
     }
     const session = sessions.get(url.split('/').at(-3))
     assert.ok(session)
@@ -81,6 +81,7 @@ test('vend le pack au tarif serveur, vérifie le paiement et crédite le compte 
   assert.equal(requests[0].amount, '6000.00')
   assert.equal(requests[0].currency, 'XAF')
   assert.equal(requests[0].country, 'CM')
+  assert.equal(requests[0].fee_charge_mode, 'DEDUCTED')
   assert.equal(new URL(requests[0].return_url).searchParams.get('commande'), id)
   assert.equal((await buyer2('/payments/' + id)).code, 404)
   assert.equal((await buyer('/payments/' + id)).body.status, 'pending')
@@ -129,6 +130,15 @@ test('un échec ne crédite rien et une session expirée permet une nouvelle com
   assert.equal(retry.status, 'pending')
   assert.notEqual(retry.id, first.id)
 })
+test('le client ne reçoit aucun lien de paiement si SasPay ajoute les frais au prix', async (t) => {
+  const { register } = await fixture(t, signingSecret, 'ADD_ON')
+  const buyer = await register('alice@example.test')
+  const order = await buyer(create, { offer: 'A', country: 'CM', requestId: randomUUID() })
+  assert.equal(order.code, 200)
+  assert.equal(order.body.status, 'unavailable')
+  assert.equal(order.body.checkoutUrl, null)
+})
+
 test('le sandbox local confirme par interrogation et conserve la route de retour anglaise', async (t) => {
   const { register, requests, sessions, notify } = await fixture(t, '')
   const buyer = await register('sandbox@example.test')
