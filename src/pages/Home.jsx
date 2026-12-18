@@ -4,7 +4,8 @@ import { useApp } from '../context/AppContext'
 import { Navbar, Footer } from '../components/Layout'
 import { getTemplate } from '../data/templates'
 import Tarifs from './Tarifs'
-import { MiniPreview } from './Modeles'
+import CvPreview from '../components/CvPreview'
+import { exampleCv } from '../data/exampleCv'
 import { Check, BadgeCheck, Star, ArrowRight, Smartphone, Palette, Download } from 'lucide-react'
 
 export default function Home() {
@@ -103,7 +104,7 @@ export default function Home() {
         <section className="bg-slate-50 py-14 md:py-20">
           <div className="mx-auto max-w-6xl px-5 md:px-8">
             <div className="mx-auto mb-8 max-w-2xl text-center">
-              <h2 className="mb-3 font-display text-2xl font-semibold text-pine-950 md:text-4xl">{t("12 modèles professionnels, avec photo.", "12 professional templates, with photo.")}</h2>
+              <h2 className="mb-3 font-display text-2xl font-semibold text-pine-950 md:text-4xl">{t("12 modèles de CV professionnels", "12 professional CV templates")}</h2>
               <p className="text-slate-600">{t("Chaque modèle existe en 5 couleurs. Chaque CV payé inclut une version simple pour les logiciels de recrutement (ATS).", "Each template comes in five colours. Paid CVs include a simple version that recruitment software can read.")}</p>
             </div>
             <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -111,8 +112,8 @@ export default function Home() {
                 const template = getTemplate(id)
                 return (
                   <Link key={id} to="/modeles" className="card overflow-hidden p-3 hover:shadow-lift">
-                    <div aria-hidden="true" className="mb-3 aspect-[210/297] overflow-hidden rounded-lg bg-white">
-                      <MiniPreview layout={template.layout} />
+                    <div aria-hidden="true" className="mb-3 overflow-hidden rounded-lg border border-slate-200">
+                      <CvPreview data={exampleCv(language, id)} templateId={id} language={language} />
                     </div>
                     <p className="text-center text-sm font-semibold text-pine-900">{language === 'en' ? template.nameEn : template.name}</p>
                   </Link>

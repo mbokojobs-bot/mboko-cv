@@ -1,3 +1,5 @@
+import { getCvFont } from '../data/cvFonts.js'
+
 export const newExperience = () => ({ id: crypto.randomUUID(), role: '', company: '', city: '', start: '', end: '', current: false, bullets: [''] })
 export const newEducation = () => ({ id: crypto.randomUUID(), degree: '', school: '', city: '', year: '' })
 export const newLanguage = () => ({ id: crypto.randomUUID(), lang: '', level: 'Intermédiaire' })
@@ -13,13 +15,14 @@ export const levels = {
 export function loadCv(id, cvs, params, language) {
   let cached
   try { cached = JSON.parse(localStorage.getItem('moncv.draft')) } catch {}
-  const existing = id ? cvs.find(cv => cv.id === id) ?? (cached?.id === id ? cached : null) : cached
+  const existing = id ? (cached?.id === id ? cached : cvs.find(cv => cv.id === id)) : cached
   const rows = (items) => items?.map(item => ({ ...item, id: item.id ?? crypto.randomUUID() })) ?? []
   return {
     id: 'cv-' + crypto.randomUUID(), title: language === 'en' ? 'My CV' : 'Mon CV', paid: false,
     downloadsLeft: 0, createdAt: Date.now(), ...existing,
     templateId: params.get('modele') || existing?.templateId || 'emeraude',
     themeId: params.get('couleur') || existing?.themeId || 'emeraude',
+    fontId: getCvFont(existing?.fontId)?.id ?? '',
     info: { firstName: '', lastName: '', title: '', birthDate: '', email: '', phone: '', city: '', country: '', linkedin: '', photo: '', summary: '', nationality: '', driving: '', ...existing?.info },
     experiences: rows(existing?.experiences).filter(item => item.role || item.company || item.start || item.city || item.end || item.current || item.bullets?.some(Boolean)),
     education: rows(existing?.education).filter(item => item.degree || item.school || item.year || item.city),

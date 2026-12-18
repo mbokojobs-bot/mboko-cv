@@ -30,13 +30,15 @@ body { @apply bg-[#faf9f7] text-slate-800 font-sans antialiased; }
   min-height: 1123px;
   background: #fff;
   color: #1f2937;
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--cv-font, Inter, system-ui, sans-serif);
   font-size: 11px;
   line-height: 1.45;
   overflow: hidden;
   position: relative;
 }
-.cv-name { font-family: Fraunces, Georgia, serif; font-weight: 600; letter-spacing: -0.01em; }
+.cv-name, .cv-metric { font-family: var(--cv-font, Fraunces, Georgia, serif); }
+.cv-name { font-weight: 600; letter-spacing: -0.01em; }
+.cv-tech-title { font-family: var(--cv-font, ui-monospace, monospace); }
 .cv-section { text-transform: uppercase; letter-spacing: 0.14em; font-size: 9px; font-weight: 700; }
 .cv-photo { object-fit: cover; border-radius: 9999px; }
 .cv-bullets li { position: relative; padding-left: 12px; margin-bottom: 2px; }

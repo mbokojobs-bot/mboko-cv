@@ -1,6 +1,7 @@
 import React from 'react'
 import { levels } from '../lib/cvDraft'
 import { getTemplate, getTheme } from '../data/templates.js'
+import { getCvFont } from '../data/cvFonts.js'
 import * as P from './cvParts'
 
 export default function CvRenderer({ data, templateId, themeId, watermarked = false, language = 'fr', ats = false }) {
@@ -10,6 +11,9 @@ export default function CvRenderer({ data, templateId, themeId, watermarked = fa
   const theme = getTheme(themeId)
   const accent = theme.accent
   const soft = theme.soft
+  const font = getCvFont(data.fontId)
+  const highlights = (data.highlights ?? []).filter(item => item?.trim())
+  const extraHighlights = t.layout === 'kpi' ? highlights.slice(3) : highlights
 
   const Layout = () => {
     switch (t.layout) {
@@ -17,7 +21,7 @@ export default function CvRenderer({ data, templateId, themeId, watermarked = fa
         return (
           <div className="flex h-full">
             <div className="w-[260px] p-8" style={{ background: soft }}>
-              <div className="mb-6 flex justify-center"><P.Photo src={data.info.photo} size={140} /></div>
+              {data.info.photo && <div className="mb-6 flex justify-center"><P.Photo src={data.info.photo} size={140} /></div>}
               <P.Section title="Contact" color={accent}>
                 <div className="text-[9px] text-slate-700 space-y-1">
                   {data.info.phone && <div>📞 {data.info.phone}</div>}
@@ -132,7 +136,7 @@ export default function CvRenderer({ data, templateId, themeId, watermarked = fa
         return (
           <div className="flex h-full">
             <div className="w-[240px] p-8 text-white" style={{ background: accent }}>
-              <div className="mb-6 flex justify-center"><P.Photo src={data.info.photo} size={110} /></div>
+              {data.info.photo && <div className="mb-6 flex justify-center"><P.Photo src={data.info.photo} size={110} /></div>}
               <P.Section title={label("Stack & Compétences", "Tech Stack & Skills")} color="#ffffff">
                 <div className="space-y-2">{(data.skills || []).filter(Boolean).map((s, i) => <div key={i} className="text-[9px] font-semibold border-b border-white/20 pb-1">{s}</div>)}</div>
               </P.Section>
@@ -140,7 +144,7 @@ export default function CvRenderer({ data, templateId, themeId, watermarked = fa
             </div>
             <div className="flex-1 p-10 bg-white">
               <h1 className="cv-name text-3xl mb-1" style={{ color: accent }}>{data.info.firstName} {data.info.lastName}</h1>
-              <div className="text-sm font-mono text-slate-500 mb-2">{data.info.title}</div>
+              <div className="cv-tech-title text-sm text-slate-500 mb-2">{data.info.title}</div>
               <div className="text-[9px] text-slate-500 mb-6">{P.contactLine(data.info)}</div>
               {data.info.summary && <div className="text-[10px] text-slate-600 mb-6">{data.info.summary}</div>}
               <P.Section title={label("Expériences", "Experience")} color={accent}>{data.experiences?.map((e, i) => <P.Exp key={i} e={e} accent={accent} language={language} />)}</P.Section>
@@ -179,10 +183,13 @@ export default function CvRenderer({ data, templateId, themeId, watermarked = fa
             <div className="text-[9px] text-slate-500 mb-6">{P.contactLine(data.info)}</div>
             {data.info.summary && <div className="text-[10px] text-slate-600 mb-6">{data.info.summary}</div>}
             <div className="grid grid-cols-3 gap-3 mb-8">
-              {[(data.experiences || []).length + label(" postes", " jobs"), (data.skills || []).filter(Boolean).length + label(" compétences", " skills"), (data.education || []).length + label(" diplôme(s)", " qualifications")].map((kpi, i) => (
+              {(highlights.length ? highlights.slice(0, 3) : [
+                (data.experiences || []).length + label(' postes', ' jobs'),
+                (data.skills || []).filter(Boolean).length + label(' compétences', ' skills'),
+                (data.education || []).length + label(' diplôme(s)', ' qualifications'),
+              ]).map((metric, i) => (
                 <div key={i} className="p-4 rounded-lg text-center" style={{ background: soft }}>
-                  <div className="text-2xl font-display font-bold" style={{ color: accent }}>{kpi.split(' ')[0]}</div>
-                  <div className="text-[9px] font-bold text-slate-600 uppercase">{kpi.split(' ').slice(1).join(' ')}</div>
+                  <p className="cv-metric text-sm font-bold" style={{ color: accent }}>{metric}</p>
                 </div>
               ))}
             </div>
@@ -270,12 +277,12 @@ export default function CvRenderer({ data, templateId, themeId, watermarked = fa
   }
 
   return (
-    <div lang={language} data-watermark={label('APERÇU MBOKO CV', 'MBOKO CV PREVIEW')} className={`cv-page shadow-2xl mx-auto overflow-hidden ${watermarked ? 'cv-watermarked' : ''}`} style={{ '--accent': accent }}>
+    <div lang={language} data-watermark={label('APERÇU MBOKO CV', 'MBOKO CV PREVIEW')} className={`cv-page shadow-2xl mx-auto overflow-hidden ${watermarked ? 'cv-watermarked' : ''}`} style={{ '--accent': accent, '--cv-font': font?.family }}>
       <Layout />
-      {(data.projects?.some(Boolean) || data.highlights?.some(Boolean) || data.interests?.some(Boolean) || data.certifications?.some(Boolean)) && (
+      {(data.projects?.some(Boolean) || extraHighlights.length > 0 || data.interests?.some(Boolean) || data.certifications?.some(Boolean)) && (
         <div className="grid grid-cols-2 gap-x-6 px-10 pb-8">
           {[
-            [label('Chiffres clés', 'Highlights'), data.highlights],
+            [label('Chiffres clés', 'Highlights'), extraHighlights],
             [label('Projets', 'Projects'), data.projects],
             [label('Centres d’intérêt', 'Interests'), data.interests],
             ['Certifications', ['academic', 'education-first', 'care', 'classic', 'ats'].includes(t.layout) ? [] : data.certifications],

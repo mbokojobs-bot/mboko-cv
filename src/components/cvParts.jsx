@@ -59,6 +59,4 @@ export const Certs = ({ items }) => (
 
 export const Photo = ({ src, size = 96 }) => src ? (
   <img src={src} alt="Photo CV" className="cv-photo" style={{ width: size, height: size }} />
-) : (
-  <div className="cv-photo flex items-center justify-center bg-slate-200 text-slate-400" style={{ width: size, height: size, fontSize: size * 0.36 }}>👤</div>
-)
+) : null

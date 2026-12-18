@@ -4,10 +4,11 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Download, X } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import { TEMPLATES, COLOR_THEMES, getTemplate, getTheme } from '../data/templates'
+import { CV_FONTS, getCvFont } from '../data/cvFonts'
 import { loadCv } from '../lib/cvDraft'
 import { useLocale } from '../lib/locale'
 import CvRenderer from '../components/CvRenderer'
-import { MiniPreview } from './Modeles'
+import CvPreview from '../components/CvPreview'
 import EditorSteps from '../components/EditorSteps'
 import { Field } from '../components/EditorFields'
 
@@ -17,19 +18,27 @@ const steps = [
 ]
 const englishThemes = ['Emerald', 'Navy', 'Burgundy', 'Charcoal', 'Terracotta']
 
-function Preview({ cv, setCv, paid, language, cvLanguage, t }) {
-  const sheet = useRef(null)
-  const [scale, setScale] = useState(0.5)
+function FontSelect({ cv, setCv, t }) {
+  return (
+    <label className="block max-w-xs">
+      <span className="label">{t('Police du CV', 'CV font')}</span>
+      <select className="field" value={cv.fontId} style={{ fontFamily: getCvFont(cv.fontId)?.family }}
+        onChange={event => {
+          const fontId = event.target.value
+          setCv(current => ({ ...current, fontId }))
+        }}>
+        <option value="">{t('Police du modèle', 'Template default')}</option>
+        {CV_FONTS.map(font => <option key={font.id} value={font.id} style={{ fontFamily: font.family }}>{font.name}</option>)}
+      </select>
+    </label>
+  )
+}
+
+function Preview({ cv, setCv, paid, language, cvLanguage, t, showFont = true }) {
   const [selecting, setSelecting] = useState(false)
   const template = getTemplate(cv.templateId)
   const theme = getTheme(cv.themeId)
   const currentName = language === 'en' ? (template.nameEn ?? template.name) : template.name
-
-  useEffect(() => {
-    const observer = new ResizeObserver(([entry]) => setScale(entry.contentRect.width / 794))
-    observer.observe(sheet.current)
-    return () => observer.disconnect()
-  }, [])
 
   return (
     <aside aria-label={t('Aperçu du CV', 'CV preview')} className="min-w-0 space-y-3 lg:sticky lg:top-24">
@@ -56,12 +65,9 @@ function Preview({ cv, setCv, paid, language, cvLanguage, t }) {
           </div>
         )}
       </div>
+      {showFont && <FontSelect cv={cv} setCv={setCv} t={t} />}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
-        <div ref={sheet} className="relative w-full" style={{ aspectRatio: '794 / 1123' }}>
-          <div className="absolute left-0 top-0 origin-top-left" style={{ transform: `scale(${scale})` }}>
-            <CvRenderer data={cv} templateId={cv.templateId} themeId={cv.themeId} watermarked={!paid} language={cvLanguage} />
-          </div>
-        </div>
+        <CvPreview data={cv} templateId={cv.templateId} themeId={cv.themeId} watermarked={!paid} language={cvLanguage} />
       </div>
     </aside>
   )
@@ -169,6 +175,7 @@ function Wizard({ params }) {
       setCv(updated)
       persist(updated)
       flushSync(() => setPrintCv({ data: updated, ats }))
+      await document.fonts.ready
       window.print()
     } finally {
       setPrintCv(null)
@@ -218,11 +225,14 @@ function Wizard({ params }) {
                     aria-pressed={cvLanguage === locale} onClick={() => setCv(current => ({ ...current, locale }))}>{locale.toUpperCase()}</button>)}
                   <p className="mt-2 text-xs text-slate-500">{t('Les titres des rubriques s’adaptent. Vos textes restent comme vous les avez écrits.', 'Section headings change. The text you enter stays as you wrote it.')}</p>
                 </div>
+                <FontSelect cv={cv} setCv={setCv} t={t} />
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                   {TEMPLATES.map(template => <button type="button" key={template.id} aria-pressed={activeTemplate.id === template.id}
                     onClick={() => setCv(current => ({ ...current, templateId: template.id }))}
                     className="rounded-lg border border-slate-200 bg-white p-2 text-xs font-semibold aria-pressed:border-pine-700 aria-pressed:bg-pine-50">
-                    <div aria-hidden="true" className="mb-2 aspect-[3/4] overflow-hidden"><MiniPreview layout={template.layout} /></div>
+                    <div aria-hidden="true" className="mb-2 overflow-hidden rounded-sm border border-slate-200">
+                      <CvPreview data={cv} templateId={template.id} themeId={cv.themeId} language={cvLanguage} />
+                    </div>
                     {t(template.name, template.nameEn)}
                   </button>)}
                 </div>
@@ -235,7 +245,7 @@ function Wizard({ params }) {
             </div>
           </form>
         </div>
-        <Preview cv={cv} setCv={setCv} paid={paid} language={language} cvLanguage={cvLanguage} t={t} />
+        <Preview cv={cv} setCv={setCv} paid={paid} language={language} cvLanguage={cvLanguage} t={t} showFont={step < 7} />
       </div>
       <dialog ref={review} aria-labelledby="cv-review-title" onClose={() => setViewing(false)}
         className="max-h-[92dvh] w-[calc(100%-2rem)] max-w-5xl rounded-2xl bg-white p-5 shadow-xl backdrop:bg-slate-950/50 sm:p-8">
