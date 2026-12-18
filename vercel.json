@@ -1,12 +1,21 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    { "source": "/api/:path*", "destination": "https://mboko-cv-production.up.railway.app/api/:path*" },
     { "source": "/modeles", "destination": "/index.html" },
     { "source": "/tarifs", "destination": "/index.html" },
     { "source": "/creer", "destination": "/index.html" },
+    { "source": "/paiement", "destination": "/index.html" },
+    { "source": "/connexion", "destination": "/index.html" },
+    { "source": "/inscription", "destination": "/index.html" },
+    { "source": "/compte", "destination": "/index.html" },
     { "source": "/en", "destination": "/index.html" },
     { "source": "/en/modeles", "destination": "/index.html" },
     { "source": "/en/tarifs", "destination": "/index.html" },
-    { "source": "/en/creer", "destination": "/index.html" }
+    { "source": "/en/creer", "destination": "/index.html" },
+    { "source": "/en/paiement", "destination": "/index.html" },
+    { "source": "/en/connexion", "destination": "/index.html" },
+    { "source": "/en/inscription", "destination": "/index.html" },
+    { "source": "/en/compte", "destination": "/index.html" }
   ]
 }
